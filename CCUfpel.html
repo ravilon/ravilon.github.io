@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fluxograma - Ciência da Computação - UFPel</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #a9b2c3;
+      --border: #d9dfeb;
+      --approved: #dff6df;
+      --approved-border: #2f8f46;
+      --current: #fff2c2;
+      --current-border: #ba8200;
+      --pending: #ffffff;
+      --pending-border: #aeb7c6;
+      --equiv: #dff4ff;
+      --equiv-border: #1677a6;
+      --accent: #1f5fbf;
+      --shadow: 0 8px 24px rgba(23, 32, 51, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    header {
+      padding: 28px 28px 18px;
+      background: linear-gradient(135deg, #153f79, #246ac6);
+      color: #fff;
+    }
+
+    .header-inner {
+      max-width: 1760px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(1.35rem, 2.2vw, 2.15rem);
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin: 0;
+      opacity: .88;
+      font-size: .97rem;
+    }
+
+    main {
+      max-width: 1800px;
+      margin: 0 auto;
+      padding: 22px 22px 48px;
+    }
+
+    .toolbar,
+    .summary,
+    .electives,
+    .notes {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .dot { width: 13px; height: 13px; border-radius: 4px; border: 2px solid; }
+    .dot.approved { background: var(--approved); border-color: var(--approved-border); }
+    .dot.current { background: var(--current); border-color: var(--current-border); }
+    .dot.pending { background: var(--pending); border-color: var(--pending-border); }
+    .dot.equiv { background: var(--equiv); border-color: var(--equiv-border); }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      appearance: none;
+      border: 1px solid #b8c3d5;
+      background: #fff;
+      color: #25324a;
+      padding: 8px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+    button:hover { background: #f2f6fc; }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fbfcff;
+    }
+    .metric strong { display: block; font-size: 1.45rem; }
+    .metric span { color: var(--muted); font-size: .84rem; }
+
+    .flow-wrapper {
+      position: relative;
+      overflow-x: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    #connections {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .semesters {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: repeat(8, minmax(190px, 1fr));
+      gap: 14px;
+      min-width: 1640px;
+      align-items: start;
+    }
+
+    .semester {
+      min-height: 710px;
+      border-radius: 12px;
+      padding: 10px;
+      background: #f8faff;
+      border: 1px solid #e0e5ef;
+    }
+
+    .semester h2 {
+      margin: 0 0 10px;
+      padding: 9px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: .96rem;
+      letter-spacing: .02em;
+      background: #eaf1fb;
+      color: #193d6e;
+    }
+
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .course {
+      position: relative;
+      min-height: 86px;
+      border: 2px solid var(--pending-border);
+      border-radius: 10px;
+      background: var(--pending);
+      padding: 10px 10px 9px;
+      box-shadow: 0 3px 9px rgba(35, 50, 78, .06);
+    }
+
+    .course.approved { background: var(--approved); border-color: var(--approved-border); }
+    .course.current { background: var(--current); border-color: var(--current-border); }
+    .course.equivalence { background: var(--equiv); border-color: var(--equiv-border); }
+
+    .course-name {
+      font-size: .86rem;
+      line-height: 1.2;
+      font-weight: 760;
+      margin-bottom: 8px;
+    }
+
+    .course-meta {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .72rem;
+      color: #536079;
+    }
+
+    .course-status {
+      margin-top: 7px;
+      font-size: .71rem;
+      font-weight: 750;
+      color: #1f6b31;
+    }
+    .current .course-status { color: #845c00; }
+    .equivalence .course-status { color: #075e85; }
+    .pending .course-status { color: #7a8496; }
+
+    .electives,
+    .notes {
+      padding: 18px;
+      margin-top: 18px;
+    }
+
+    .section-title {
+      margin: 0 0 12px;
+      font-size: 1.16rem;
+    }
+
+    .requirement-info {
+      margin: 0 0 14px;
+      padding: 12px 14px;
+      border: 1px solid #b8c9e6;
+      border-left: 5px solid var(--accent);
+      border-radius: 9px;
+      background: #f2f7ff;
+      color: #29405f;
+      line-height: 1.45;
+      font-size: .9rem;
+    }
+
+    .requirement-info strong {
+      color: #163d76;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .88rem;
+    }
+    th, td {
+      text-align: left;
+      border-bottom: 1px solid #e2e7ef;
+      padding: 10px 8px;
+      vertical-align: top;
+    }
+    th { color: #3f4d66; background: #f6f8fc; }
+    td.num, th.num { text-align: center; white-space: nowrap; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: .73rem;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+    .badge.approved { background: var(--approved); color: #236d34; }
+    .badge.current { background: var(--current); color: #7a5500; }
+    .badge.pending { background: var(--pending); color: #687386; border: 1px solid var(--pending-border); }
+
+    .note-list {
+      margin: 0;
+      padding-left: 20px;
+      color: #566178;
+      font-size: .88rem;
+      line-height: 1.55;
+    }
+
+    .hidden-connection #connections { display: none; }
+
+    @media (max-width: 850px) {
+      main { padding: 14px 10px 36px; }
+      header { padding: 22px 14px 16px; }
+      .summary { grid-template-columns: repeat(2, minmax(130px, 1fr)); }
+      .flow-wrapper { padding: 10px; }
+      table { min-width: 720px; }
+      .electives { overflow-x: auto; }
+    }
+
+    @media print {
+      @page { size: A3 landscape; margin: 8mm; }
+      body { background: white; }
+      header { color: #111; background: white; padding: 0 0 10px; }
+      main { max-width: none; padding: 0; }
+      .toolbar, .summary { box-shadow: none; }
+      .actions { display: none; }
+      .flow-wrapper { overflow: visible; box-shadow: none; }
+      .semesters { min-width: 0; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+      .semester { min-height: 0; padding: 5px; }
+      .course { min-height: 68px; padding: 6px; }
+      .course-name { font-size: 7pt; }
+      .course-meta, .course-status { font-size: 6pt; }
+      .semester h2 { font-size: 8pt; padding: 5px; }
+      .electives, .notes { box-shadow: none; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <h1>Fluxograma do Curso de Ciência da Computação - CDTEC/UFPel</h1>
+    <p class="subtitle">Rávilon Aguiar dos Santos · Grade 2019/1 · Situação acadêmica em 02/08/2026</p>
+  </div>
+</header>
+
+<main>
+  <section class="toolbar" aria-label="Controles e legenda">
+    <div class="legend">
+      <span class="legend-item"><span class="dot approved"></span>Aprovada</span>
+      <span class="legend-item"><span class="dot current"></span>Cursando</span>
+      <span class="legend-item"><span class="dot pending"></span>Pendente</span>
+      <span class="legend-item"><span class="dot equiv"></span>Aprovada por equivalência</span>
+    </div>
+    <div class="actions">
+      <button type="button" id="toggleConnections">Ocultar conexões</button>
+      <button type="button" onclick="window.print()">Imprimir / salvar em PDF</button>
+    </div>
+  </section>
+
+  <section class="summary" aria-label="Resumo de créditos">
+    <div class="metric"><strong>136</strong><span>créditos obrigatórios aprovados</span></div>
+    <div class="metric"><strong>16</strong><span>créditos optativos aprovados</span></div>
+    <div class="metric"><strong>20</strong><span>créditos optativos exigidos para a formatura</span></div>
+    <div class="metric"><strong>4</strong><span>créditos optativos ainda necessários</span></div>
+    <div class="metric"><strong>0</strong><span>créditos obrigatórios cursando</span></div>
+    <div class="metric"><strong>0</strong><span>créditos optativos cursando</span></div>
+  </section>
+
+  <section class="flow-wrapper" id="flowWrapper" aria-label="Fluxograma curricular">
+    <svg id="connections" aria-hidden="true"></svg>
+    <div class="semesters" id="semesters"></div>
+  </section>
+
+  <section class="electives">
+    <h2 class="section-title">Disciplinas optativas</h2>
+    <p class="requirement-info">
+      Para concluir o curso, são necessários <strong>20 créditos optativos</strong>.
+      Há <strong>16 créditos aprovados</strong>, portanto ainda faltam
+      <strong>4 créditos optativos</strong>.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Disciplina</th>
+          <th class="num">Créditos</th>
+          <th class="num">Horas</th>
+          <th>Situação</th>
+          <th>Período</th>
+        </tr>
+      </thead>
+      <tbody id="electiveRows"></tbody>
+      <tfoot>
+        <tr>
+          <th colspan="2">Total aprovado</th>
+          <th class="num">16</th>
+          <th class="num">240</th>
+          <th colspan="2"></th>
+        </tr>
+        <tr>
+          <th colspan="2">Créditos exigidos para a formatura</th>
+          <th class="num">20</th>
+          <th class="num">—</th>
+          <th colspan="2"></th>
+        </tr>
+        <tr>
+          <th colspan="2">Créditos que ainda faltam</th>
+          <th class="num">4</th>
+          <th class="num">—</th>
+          <th colspan="2"></th>
+        </tr>
+        <tr>
+          <th colspan="2">Total cursando</th>
+          <th class="num">0</th>
+          <th class="num">0</th>
+          <th colspan="2"></th>
+        </tr>
+      </tfoot>
+    </table>
+  </section>
+
+  <section class="notes">
+    <h2 class="section-title">Observações</h2>
+    <ul class="note-list">
+      <li>O histórico não informa o período de aprovação de Laboratório de Computação, Algoritmos e Estruturas de Dados II, Programação de Sistemas e Engenharia de Software II; por isso esses cartões mostram “período não informado”.</li>
+      <li>Álgebra Linear e Geometria Analítica foi integralizada por equivalência com a atividade 11100005, aprovada em 2024/2.</li>
+      <li>O campo de créditos de Tópicos Especiais em Computação X aparece vazio no histórico. Foram considerados 4 créditos porque a carga horária registrada é de 60 horas, seguindo a proporção das demais disciplinas da grade.</li>
+      <li>As conexões representam as principais relações de pré-requisito visíveis no fluxograma fornecido.</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const semesters = [
+  {
+    number: 1,
+    courses: [
+      { id:'discretos', code:'22000293', name:'Sistemas Discretos', credits:4, status:'approved', period:'2021/1' },
+      { id:'algprog', code:'22000294', name:'Algoritmos e Programação', credits:4, status:'approved', period:'2021/1' },
+      { id:'intro', code:'22000196', name:'Introdução à Ciência da Computação', credits:4, status:'approved', period:'2021/1' },
+      { id:'lab', code:'22000207', name:'Laboratório de Computação', credits:2, status:'approved', period:null },
+      { id:'logica', code:'22000224', name:'Lógica para Computação', credits:4, status:'approved', period:'2021/1' }
+    ]
+  },
+  {
+    number: 2,
+    courses: [
+      { id:'combinatoria', code:'22000295', name:'Análise Combinatória e Teoria dos Grafos', credits:4, status:'approved', period:'2021/2' },
+      { id:'progcomp', code:'22000296', name:'Programação de Computadores', credits:4, status:'approved', period:'2021/2' },
+      { id:'digitais', code:'22000211', name:'Técnicas Digitais', credits:4, status:'approved', period:'2021/2' },
+      { id:'calc1', code:'11100058', name:'Cálculo 1', credits:4, status:'approved', period:'2021/2' },
+      { id:'metodologia', code:'22000199', name:'Metodologia Científica para Computação', credits:4, status:'approved', period:'2021/2' }
+    ]
+  },
+  {
+    number: 3,
+    courses: [
+      { id:'lingformais', code:'22000197', name:'Linguagens Formais', credits:4, status:'approved', period:'2022/2' },
+      { id:'poo', code:'22000201', name:'Programação Orientada a Objetos', credits:4, status:'approved', period:'2022/1' },
+      { id:'aed1', code:'22000297', name:'Algoritmos e Estruturas de Dados I', credits:4, status:'approved', period:'2022/1' },
+      { id:'arq1', code:'22000181', name:'Arquitetura e Organização de Computadores I', credits:4, status:'approved', period:'2022/2' },
+      { id:'calc2', code:'11100059', name:'Cálculo 2', credits:4, status:'approved', period:'2026/1' },
+      { id:'sociologia', code:'06560017', name:'Sociologia', credits:2, status:'approved', period:'2022/1' }
+    ]
+  },
+  {
+    number: 4,
+    courses: [
+      { id:'teoriacomp', code:'22000205', name:'Teoria da Computação', credits:4, status:'pending' },
+      { id:'algebra', code:'11100110', name:'Álgebra Linear e Geometria Analítica', credits:6, status:'equivalence', period:'2024/2' },
+      { id:'aed2', code:'22000299', name:'Algoritmos e Estruturas de Dados II', credits:4, status:'approved', period:null },
+      { id:'arq2', code:'22000182', name:'Arquitetura e Organização de Computadores II', credits:4, status:'approved', period:'2023/2' },
+      { id:'estatistica', code:'22000298', name:'Estatística Básica para Computação', credits:4, status:'pending' },
+      { id:'epistemologia', code:'06730016', name:'Epistemologia', credits:2, status:'approved', period:'2022/2' }
+    ]
+  },
+  {
+    number: 5,
+    courses: [
+      { id:'conceitoslp', code:'22000188', name:'Conceitos de Linguagens de Programação', credits:4, status:'approved', period:'2023/1' },
+      { id:'aed3', code:'22000300', name:'Algoritmos e Estruturas de Dados III', credits:4, status:'approved', period:'2023/1' },
+      { id:'so', code:'22000270', name:'Sistemas Operacionais', credits:4, status:'approved', period:'2024/1' },
+      { id:'progsis', code:'22000237', name:'Programação de Sistemas', credits:4, status:'approved', period:null },
+      { id:'bd', code:'22000302', name:'Projeto de Banco de Dados', credits:4, status:'approved', period:'2022/2' },
+      { id:'ia', code:'22000301', name:'Fundamentos de Inteligência Artificial', credits:4, status:'pending' }
+    ]
+  },
+  {
+    number: 6,
+    courses: [
+      { id:'semformal', code:'22000203', name:'Semântica Formal', credits:4, status:'approved', period:'2024/2' },
+      { id:'cg', code:'22000187', name:'Computação Gráfica', credits:4, status:'pending' },
+      { id:'es1', code:'22000189', name:'Engenharia de Software I', credits:4, status:'approved', period:'2023/1' },
+      { id:'redes', code:'22000273', name:'Redes de Computadores', credits:4, status:'pending' },
+      { id:'calcnumerico', code:'22000268', name:'Cálculo Numérico Computacional', credits:4, status:'pending' }
+    ]
+  },
+  {
+    number: 7,
+    courses: [
+      { id:'compiladores', code:'22000303', name:'Projeto de Compiladores', credits:4, status:'approved', period:'2025/1' },
+      { id:'devsoft', code:'22000304', name:'Desenvolvimento de Softwares', credits:4, status:'approved', period:'2023/2' },
+      { id:'es2', code:'22000174', name:'Engenharia de Software II', credits:4, status:'approved', period:null },
+      { id:'paralelo', code:'22000272', name:'Introdução ao Processamento Paralelo e Distribuído', credits:4, status:'approved', period:'2025/1' },
+      { id:'tcc1', code:'22000305', name:'Trabalho de Conclusão de Curso I', credits:8, status:'approved', period:'2024/1' }
+    ]
+  },
+  {
+    number: 8,
+    courses: [
+      { id:'pdi', code:'22000255', name:'Processamento Digital de Imagens', credits:4, status:'approved', period:'2025/2' },
+      { id:'sociedade', code:'22000186', name:'Computação e Sociedade', credits:4, status:'approved', period:'2025/2' },
+      { id:'tcc2', code:'22000306', name:'Trabalho de Conclusão de Curso II', credits:8, status:'pending' }
+    ]
+  }
+];
+
+const electives = [
+  { code:'22000254', name:'Projetos em Computação II', credits:4, hours:60, status:'approved', period:'2026/1' },
+  { code:'22000310', name:'Avaliação de Desempenho de Sistemas', credits:4, hours:60, status:'approved', period:'2025/1' },
+  { code:'22000316', name:'Web Semântica e Ontologias', credits:4, hours:60, status:'approved', period:'2025/2' },
+  { code:'22000351', name:'Tópicos Especiais em Computação X', credits:4, hours:60, status:'approved', period:'2023/2' }
+];
+
+const links = [
+  ['discretos','lingformais'],
+  ['lingformais','teoriacomp'],
+  ['lingformais','semformal'],
+  ['lingformais','compiladores'],
+  ['algprog','progcomp'],
+  ['progcomp','poo'],
+  ['progcomp','aed1'],
+  ['poo','conceitoslp'],
+  ['poo','devsoft'],
+  ['conceitoslp','semformal'],
+  ['intro','digitais'],
+  ['digitais','arq1'],
+  ['arq1','arq2'],
+  ['arq2','so'],
+  ['arq2','progsis'],
+  ['aed1','aed2'],
+  ['aed2','aed3'],
+  ['aed2','so'],
+  ['aed3','cg'],
+  ['algebra','cg'],
+  ['algebra','calcnumerico'],
+  ['so','redes'],
+  ['so','paralelo'],
+  ['progsis','paralelo'],
+  ['es1','es2'],
+  ['calc1','calc2'],
+  ['calc2','estatistica'],
+  ['calc2','calcnumerico'],
+  ['metodologia','tcc1'],
+  ['tcc1','tcc2']
+];
+
+function statusText(course) {
+  if (course.status === 'current') return `Cursando${course.period ? ' · ' + course.period : ''}`;
+  if (course.status === 'pending') return 'Pendente';
+  if (course.status === 'equivalence') return `Aprovada por equivalência · ${course.period}`;
+  return course.period ? `Aprovada · ${course.period}` : 'Aprovada · período não informado';
+}
+
+function renderCourses() {
+  const host = document.getElementById('semesters');
+  semesters.forEach(semester => {
+    const section = document.createElement('section');
+    section.className = 'semester';
+    section.innerHTML = `<h2>${semester.number}º semestre</h2>`;
+    const list = document.createElement('div');
+    list.className = 'course-list';
+
+    semester.courses.forEach(course => {
+      const card = document.createElement('article');
+      const visualStatus = course.status === 'equivalence' ? 'equivalence' : course.status;
+      card.className = `course ${visualStatus}`;
+      card.id = course.id;
+      card.innerHTML = `
+        <div class="course-name">${course.name}</div>
+        <div class="course-meta"><span>${course.code}</span><strong>${course.credits} cr.</strong></div>
+        <div class="course-status">${statusText(course)}</div>
+      `;
+      list.appendChild(card);
+    });
+
+    section.appendChild(list);
+    host.appendChild(section);
+  });
+}
+
+function renderElectives() {
+  const tbody = document.getElementById('electiveRows');
+  electives.forEach(e => {
+    const tr = document.createElement('tr');
+    const statusLabel = e.status === 'approved' ? 'Aprovada' : (e.status === 'current' ? 'Cursando' : 'Pendente');
+    tr.innerHTML = `
+      <td>${e.code}</td>
+      <td>${e.name}</td>
+      <td class="num">${e.credits}</td>
+      <td class="num">${e.hours}</td>
+      <td><span class="badge ${e.status}">${statusLabel}</span></td>
+      <td>${e.period}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function drawConnections() {
+  const wrapper = document.getElementById('flowWrapper');
+  const svg = document.getElementById('connections');
+  const wrapperRect = wrapper.getBoundingClientRect();
+  const width = wrapper.scrollWidth;
+  const height = wrapper.scrollHeight;
+  svg.setAttribute('width', width);
+  svg.setAttribute('height', height);
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.innerHTML = `
+    <defs>
+      <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L7,3.5 L0,7 Z" fill="${getComputedStyle(document.documentElement).getPropertyValue('--line').trim()}" />
+      </marker>
+    </defs>`;
+
+  links.forEach(([fromId, toId]) => {
+    const from = document.getElementById(fromId);
+    const to = document.getElementById(toId);
+    if (!from || !to) return;
+
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    const x1 = a.right - wrapperRect.left + wrapper.scrollLeft;
+    const y1 = a.top + a.height / 2 - wrapperRect.top + wrapper.scrollTop;
+    const x2 = b.left - wrapperRect.left + wrapper.scrollLeft;
+    const y2 = b.top + b.height / 2 - wrapperRect.top + wrapper.scrollTop;
+    const bend = Math.max(34, (x2 - x1) * 0.45);
+
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    path.setAttribute('d', `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', getComputedStyle(document.documentElement).getPropertyValue('--line').trim());
+    path.setAttribute('stroke-width', '1.35');
+    path.setAttribute('opacity', '.78');
+    path.setAttribute('marker-end', 'url(#arrow)');
+    svg.appendChild(path);
+  });
+}
+
+renderCourses();
+renderElectives();
+
+window.addEventListener('load', () => requestAnimationFrame(drawConnections));
+window.addEventListener('resize', () => requestAnimationFrame(drawConnections));
+
+document.getElementById('toggleConnections').addEventListener('click', (event) => {
+  document.body.classList.toggle('hidden-connection');
+  event.currentTarget.textContent = document.body.classList.contains('hidden-connection')
+    ? 'Exibir conexões'
+    : 'Ocultar conexões';
+});
+</script>
+</body>
+</html>
